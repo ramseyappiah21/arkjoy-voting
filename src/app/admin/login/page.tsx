@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export default function AdminLoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const json = (await res.json()) as {
+      ok: boolean;
+      error?: string;
+      data?: { profile: { role: string } };
+    };
+    setLoading(false);
+    if (!json.ok) {
+      setError(json.error ?? "Login failed");
+      return;
+    }
+    if (json.data?.profile.role !== "admin") {
+      setError("This console is for platform admins only");
+      return;
+    }
+    router.push("/admin");
+    router.refresh();
+  }
+
+  return (
+    <div className="mx-auto flex max-w-md flex-col px-4 py-16">
+      <h1 className="text-3xl font-bold text-white">Admin sign in</h1>
+      <p className="mt-2 text-sm text-slate-400">
+        Separate staff console for creating events, issuing Event IDs, Paystack
+        splits, pricing, and payment audit.
+      </p>
+      <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Admin email"
+          className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none ring-amber-400 focus:ring-2"
+          required
+          autoComplete="username"
+        />
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Password"
+          className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none ring-amber-400 focus:ring-2"
+          required
+          autoComplete="current-password"
+        />
+        {error ? (
+          <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-sm text-rose-200">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-xl bg-amber-400 px-4 py-3 font-semibold text-[#0b1220] disabled:opacity-60"
+        >
+          {loading ? "Signing in…" : "Sign in to admin"}
+        </button>
+      </form>
+    </div>
+  );
+}
