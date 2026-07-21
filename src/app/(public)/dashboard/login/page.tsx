@@ -3,12 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { DEMO_EVENT_CODE, DEMO_EVENT_PIN } from "@/lib/demo-credentials";
 
 export default function OrganizerLoginPage() {
   const router = useRouter();
-  const [eventCode, setEventCode] = useState(DEMO_EVENT_CODE);
-  const [pin, setPin] = useState(DEMO_EVENT_PIN);
+  const [eventCode, setEventCode] = useState("");
+  const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -42,10 +41,6 @@ export default function OrganizerLoginPage() {
         Enter the Event ID and PIN issued by the ArkJoy admin. No account signup
         required.
       </p>
-      <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-xs text-amber-100">
-        Demo: Event ID <code>{DEMO_EVENT_CODE}</code> · PIN{" "}
-        <code>{DEMO_EVENT_PIN}</code>
-      </p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <div>
           <label
@@ -58,7 +53,7 @@ export default function OrganizerLoginPage() {
             id="event-code"
             value={eventCode}
             onChange={(e) => setEventCode(e.target.value.toUpperCase())}
-            placeholder="SEA26-7QK4"
+            placeholder="Enter Event ID"
             className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 font-mono uppercase tracking-wider text-white outline-none ring-amber-400 focus:ring-2"
             required
           />
