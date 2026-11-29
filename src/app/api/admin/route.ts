@@ -160,17 +160,17 @@ export async function POST(request: Request) {
         let subaccountCode = body.subaccountCode?.trim() || null;
 
         if (!env.USE_MOCK_DATA && !subaccountCode) {
-  const created = await createSubaccount({
-    businessName: organizer.business_name,
-    settlementBank: body.settlementBank.trim(),
-    accountNumber: body.settlementAccountNumber.trim(),
-    percentageCharge:
-      typeof body.percentageCharge === "number"
-        ? body.percentageCharge
-        : 0,
+          const created = await createSubaccount({
+            businessName: organizer.business_name,
+            settlementBank: body.settlementBank.trim(),
+            accountNumber: body.settlementAccountNumber.trim(),
+            percentageCharge:
+            typeof body.percentageCharge === "number"
+            ? body.percentageCharge
+            : 0,
   });
 
-  subaccountCode = created.subaccount_code;
+         subaccountCode = created.subaccount_code;
         } else if (!subaccountCode) {
           subaccountCode = `ACCT_mock_${organizer.id.slice(0, 8)}`;
         }
